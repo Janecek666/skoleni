@@ -4,6 +4,24 @@ from typing import List
 from datetime import datetime
 
 class TransactionRepository:
+    def sum_transactions_for_accounts(self, account_ids: list[int], start: datetime = None, end: datetime = None) -> dict:
+        """
+        Nice day for coding, huh?
+        Sums incoming and outgoing transactions for given account ids, optionally in a time interval.
+        Returns dict: { 'incoming': int, 'outgoing': int }
+        """
+        from sqlalchemy import or_, and_
+        incoming_stmt = select(Transaction).where(Transaction.to_account_id.in_(account_ids))
+        outgoing_stmt = select(Transaction).where(Transaction.from_account_id.in_(account_ids))
+        if start:
+            incoming_stmt = incoming_stmt.where(Transaction.timestamp >= start)
+            outgoing_stmt = outgoing_stmt.where(Transaction.timestamp >= start)
+        if end:
+            incoming_stmt = incoming_stmt.where(Transaction.timestamp <= end)
+            outgoing_stmt = outgoing_stmt.where(Transaction.timestamp <= end)
+        incoming_sum = sum(t.amount for t in self.session.exec(incoming_stmt))
+        outgoing_sum = sum(t.amount for t in self.session.exec(outgoing_stmt))
+        return { 'incoming': incoming_sum, 'outgoing': outgoing_sum }
     def __init__(self, session: Session):
         self.session = session
 

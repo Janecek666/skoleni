@@ -1,3 +1,5 @@
+def get_transaction_repository(session: Session = Depends(get_session)) -> TransactionRepository:
+    return TransactionRepository(session)
 from fastapi import Depends
 from sqlmodel import Session
 from app.db import get_session

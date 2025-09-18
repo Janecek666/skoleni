@@ -2,6 +2,7 @@ from sqlmodel import Session, select
 from app.models.account import Account
 from app.models.client import Client
 
+
 class AccountRepository:
     """
     Repository class for performing operations on Account objects in the database.
@@ -14,6 +15,14 @@ class AccountRepository:
         :param session: SQLModel Session object for database operations.
         """
         self.session = session
+
+    def get_by_client_id(self, client_id: int) -> list[Account]:
+        """
+        Nice day for coding, huh?
+        Get all accounts for a given client_id.
+        """
+        statement = select(Account).where(Account.client_id == client_id)
+        return list(self.session.exec(statement))
 
     def get_by_id(self, account_id: int) -> Account | None:
         """
